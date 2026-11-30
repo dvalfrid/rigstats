@@ -11,8 +11,9 @@ whenever something happens.
 | 2026-10-20 | Found with the egui 0.37 upgrade (#200): the dashboard turned light grey. Patched locally (#544). |
 | 2026-10-20 | Issue filed with the repro and the one-line patch: <https://github.com/emilk/egui/issues/8750>. |
 | 2026-10-21 | Issue text corrected: the shadow came in 0.35 (#8169), not 0.37. No replies yet. |
+| 2026-11-30 | Weekly check: still open, no comments, no linked PR, no egui-winit release after 0.37.0. |
 
-**Next step:** wait for a maintainer reply on #8750; open the PR (draft until Daniel has reviewed it) if asked. Check with:
+**Next step:** wait for a maintainer reply on #8750 (none as of 2026-11-30); open the PR (draft until Daniel has reviewed it) if asked. Check with:
 `gh issue view 8750 --repo emilk/egui --comments`
 
 ## The problem (verified 2026-10-20)
