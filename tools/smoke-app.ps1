@@ -129,6 +129,12 @@ try {
         Stop-RigStats
         $s = [System.Text.Encoding]::UTF8.GetString($original) | ConvertFrom-Json
         foreach ($k in $mode.Settings.Keys) { $s | Add-Member -NotePropertyName $k -NotePropertyValue $mode.Settings[$k] -Force }
+        # A screen panel in the desktop background starts the wallpaper host in
+        # any mode (#737), so the modes' host checks only hold without them.
+        $s | Add-Member -NotePropertyName screenPanels -NotePropertyValue @() -Force
+        if ($s.profileLooks) {
+            foreach ($p in $s.profileLooks.PSObject.Properties) { $p.Value | Add-Member -NotePropertyName screenPanels -NotePropertyValue @() -Force }
+        }
         [System.IO.File]::WriteAllText($settingsPath, ($s | ConvertTo-Json -Depth 20))
 
         $argList = @($mode.Args | Where-Object { $_ })
