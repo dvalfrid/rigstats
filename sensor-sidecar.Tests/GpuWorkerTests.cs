@@ -711,7 +711,7 @@ public sealed class GpuWorkerTests : IDisposable
     }
 
     /// The problem's wire shape, pinned by the example the Rust reader parses
-    /// too (`control.rs`, `capability_problem_contract_parses`) — neither side
+    /// too (`control/types.rs`, `capability_problem_contract_parses`) — neither side
     /// can rename a field alone. Regenerate with
     /// <c>$env:RIGSTATS_UPDATE_CONTRACT=1; dotnet test --filter Capability_problem</c>.
     [Fact]

@@ -7,7 +7,7 @@ namespace SensorSidecar.Tests;
 /// <summary>
 /// Wire-shape tests for the control pipe's NDJSON envelope and profile
 /// model — snake_case per `docs/control-architecture.md`'s examples. The
-/// cross-language contract with `rigstats-backend/src/control.rs` is the
+/// cross-language contract with `rigstats-backend/src/control/` is the
 /// shared examples in `contract/` (`ControlContractTests`, #679).
 /// </summary>
 public class ControlProtocolSerializationTests

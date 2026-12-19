@@ -22,8 +22,8 @@ A provider writes to real hardware as LocalSystem. Read `sensor-sidecar/Control/
 5. **Wire up**
    - `Program.cs`: `builder.Services.AddSingleton<IControlProvider>(…)`.
    - `ControlBroker.HasPart`: map the new domain to its part.
-   - Rust: mirror the part and capability in `rigstats-backend/src/control.rs` (serde, snake_case), UI in `src-egui/src/windows/control.rs`. User-tried changes go through `preview` (auto-revert).
-6. **Tests** — `sensor-sidecar.Tests/<Name>ProviderTests.cs` with the hardware behind an interface/fake (see `CpuLimitProviderTests`, `FakeFanHeader`): clamping, dry-run, verify-failure → rollback, release when nothing applied. Add a wire-shape case to `ControlProtocolSerializationTests` and a serde test in `control.rs` for the same JSON.
+   - Rust: mirror the part and capability in `rigstats-backend/src/control/types.rs` (serde, snake_case; a reader on `ControlState` in `control/state.rs`), UI in `src-egui/src/windows/control.rs`. User-tried changes go through `preview` (auto-revert).
+6. **Tests** — `sensor-sidecar.Tests/<Name>ProviderTests.cs` with the hardware behind an interface/fake (see `CpuLimitProviderTests`, `FakeFanHeader`): clamping, dry-run, verify-failure → rollback, release when nothing applied. Add a wire-shape case to `ControlProtocolSerializationTests` and a serde test in `control/types.rs` for the same JSON.
 7. **Docs** — "Providers" table + an "as built" section in `docs/control-architecture.md`; add the provider to "What lives here" in `sensor-sidecar/Control/CLAUDE.md`.
 8. **Verify** — `cargo xtask verify` (stop `rigstats-sensor` first; ask the owner if it runs). Then hand over for live testing: tell the owner exactly what to try with `tools\dev-sidecar.ps1 -Live` and what to watch in the log.
 
