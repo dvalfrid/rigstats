@@ -233,8 +233,9 @@ show. Its spectrum is set per profile on the same page, under
   plays (or, with nothing playing, the one Windows' media controls show).
 - **The artist line also holds the album** — some players (Apple Music) send
   "artist — album" as the artist. RIGStats shows what the player sends.
-- **No cover picture** — the player sent none, or sent it a moment after the
-  title; RIGStats asks again a few times per track.
+- **No cover picture** — the player sent none. RIGStats picks up a picture
+  sent after the title, or one that replaces a placeholder (Apple Music shows
+  a blank one until it has downloaded an album's cover), within a second.
 - **The spectrum doesn't move** — it draws only while something plays and
   Spectrum isn't set to Off in the profile in use (in the compact layout it is
   the small one on the panel's title row). It listens to Windows' default playback device: if your music plays
