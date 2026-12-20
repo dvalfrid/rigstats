@@ -98,14 +98,19 @@ pub fn pick_session(
     current.map(str::to_owned)
 }
 
-/// How many times a track's missing picture is asked for: players often
-/// publish the title first and the picture a moment later.
-pub const COVER_TRIES: u8 = 5;
-
-/// Whether to read the cover now: on a new track, or again for the same
-/// track while it has none and tries are left.
-pub fn read_cover(before: Option<&Track>, now: &Track, have_cover: bool, tries: u8) -> bool {
-    before != Some(now) || (!have_cover && tries < COVER_TRIES)
+/// Whether to read the cover now: on a new track, or for the same track
+/// when the player's picture (`player_size`, its size in bytes) differs from
+/// the one held (`held_size`). Players publish the title first and the
+/// picture later, and Apple Music first a placeholder (3 399 bytes) and the
+/// real cover once it has downloaded it (#787), so the size is checked each
+/// second. A player that drops its picture keeps the one held.
+pub fn read_cover(
+    before: Option<&Track>,
+    now: &Track,
+    held_size: Option<u64>,
+    player_size: Option<u64>,
+) -> bool {
+    before != Some(now) || (player_size.is_some() && player_size != held_size)
 }
 
 /// The largest picture read; a player's thumbnail is a few hundred KB at most.
@@ -171,15 +176,19 @@ fn run(shared: &Shared) {
     let mut reader = win::Reader::default();
     let mut before: Option<Track> = None;
     let mut cover: Option<Cover> = None;
-    let mut tries = 0u8;
     while keep() {
         let now = reader.read().map(|(track, playing, session)| {
-            if read_cover(before.as_ref(), &track, cover.is_some(), tries) {
-                if before.as_ref() != Some(&track) {
+            let new_track = before.as_ref() != Some(&track);
+            let held = cover.as_ref().map(|c| c.bytes.len() as u64);
+            let player = if new_track {
+                None
+            } else {
+                win::cover_size(&session)
+            };
+            if read_cover(before.as_ref(), &track, held, player) {
+                if new_track {
                     cover = None;
-                    tries = 0;
                 }
-                tries = tries.saturating_add(1);
                 if let Some(bytes) = win::cover(&session) {
                     cover = Some(Cover {
                         id: next_cover_id(),
@@ -197,7 +206,6 @@ fn run(shared: &Shared) {
         if now.is_none() {
             before = None;
             cover = None;
-            tries = 0;
         }
         if let Ok(mut l) = shared.latest.lock() {
             *l = now;
@@ -219,7 +227,7 @@ mod win {
         GlobalSystemMediaTransportControlsSession as Session,
         GlobalSystemMediaTransportControlsSessionManager as Manager,
     };
-    use windows::Storage::Streams::DataReader;
+    use windows::Storage::Streams::{DataReader, IRandomAccessStreamWithContentType};
 
     /// Keeps the session manager between reads; asked for again after an
     /// error (Windows' media service restarted, say). `shown` is the app id
@@ -285,25 +293,38 @@ mod win {
         }
     }
 
+    /// The session's picture stream and its size, or `None` when it has no
+    /// picture (yet) or one too large to read.
+    fn picture(session: &Session) -> Option<(IRandomAccessStreamWithContentType, u64)> {
+        let open =
+            || -> windows::core::Result<Option<(IRandomAccessStreamWithContentType, u64)>> {
+                let props = session.TryGetMediaPropertiesAsync()?.join()?;
+                let Ok(reference) = props.Thumbnail() else {
+                    return Ok(None);
+                };
+                let stream = reference.OpenReadAsync()?.join()?;
+                let size = stream.Size()?;
+                Ok((size > 0 && size <= MAX_COVER_BYTES).then_some((stream, size)))
+            };
+        open().ok().flatten()
+    }
+
+    /// The size of the session's picture, without reading it.
+    pub fn cover_size(session: &Session) -> Option<u64> {
+        picture(session).map(|(_, size)| size)
+    }
+
     /// The session's cover picture, or `None` when it has none (yet).
     pub fn cover(session: &Session) -> Option<Arc<[u8]>> {
-        let read = || -> windows::core::Result<Option<Arc<[u8]>>> {
-            let props = session.TryGetMediaPropertiesAsync()?.join()?;
-            let Ok(reference) = props.Thumbnail() else {
-                return Ok(None);
-            };
-            let stream = reference.OpenReadAsync()?.join()?;
-            let size = stream.Size()?;
-            if size == 0 || size > MAX_COVER_BYTES {
-                return Ok(None);
-            }
+        let (stream, size) = picture(session)?;
+        let read = || -> windows::core::Result<Arc<[u8]>> {
             let reader = DataReader::CreateDataReader(&stream.GetInputStreamAt(0)?)?;
             let loaded = reader.LoadAsync(size as u32)?.join()?;
             let mut bytes = vec![0u8; loaded as usize];
             reader.ReadBytes(&mut bytes)?;
-            Ok(Some(bytes.into()))
+            Ok(bytes.into())
         };
-        read().ok().flatten()
+        read().ok()
     }
 }
 
@@ -324,6 +345,10 @@ mod win {
     }
 
     pub fn cover(_: &Session) -> Option<Arc<[u8]>> {
+        None
+    }
+
+    pub fn cover_size(_: &Session) -> Option<u64> {
         None
     }
 }
@@ -409,20 +434,30 @@ mod tests {
 
     #[test]
     fn the_cover_is_read_for_a_new_track() {
-        assert!(read_cover(None, &t("A"), false, 0));
-        assert!(read_cover(Some(&t("A")), &t("B"), true, 1));
+        assert!(read_cover(None, &t("A"), None, None));
+        assert!(read_cover(Some(&t("A")), &t("B"), Some(300), Some(300)));
     }
 
     #[test]
     fn the_same_track_keeps_its_cover() {
-        assert!(!read_cover(Some(&t("A")), &t("A"), true, 1));
+        assert!(!read_cover(Some(&t("A")), &t("A"), Some(300), Some(300)));
     }
 
     #[test]
-    fn a_missing_cover_is_asked_for_a_few_times() {
-        assert!(read_cover(Some(&t("A")), &t("A"), false, 1));
-        assert!(read_cover(Some(&t("A")), &t("A"), false, COVER_TRIES - 1));
-        assert!(!read_cover(Some(&t("A")), &t("A"), false, COVER_TRIES));
+    fn a_cover_published_late_is_read() {
+        assert!(!read_cover(Some(&t("A")), &t("A"), None, None));
+        assert!(read_cover(Some(&t("A")), &t("A"), None, Some(300)));
+    }
+
+    #[test]
+    fn a_placeholder_gives_way_to_the_real_cover() {
+        // Apple Music, seen in a probe log (#787): 3 399 bytes, then the cover.
+        assert!(read_cover(Some(&t("A")), &t("A"), Some(3399), Some(54840)));
+    }
+
+    #[test]
+    fn a_player_that_drops_its_picture_keeps_the_one_held() {
+        assert!(!read_cover(Some(&t("A")), &t("A"), Some(300), None));
     }
 
     #[test]
