@@ -88,7 +88,7 @@ stable.** Not a bundle of tools glued together.
 ┌──────────────── rigstats.exe (egui, user mode) ───────────────────┐
 │ Dashboard panels ── Control Center ── Tray / Hotkey ── Overlay    │
 │        └────────────── ControlState (in DashboardRuntime) ────────┘│
-│ rigstats-backend:  lhm.rs (telemetry)    control.rs (control)     │
+│ rigstats-backend:  lhm.rs (telemetry)    control/ (control)       │
 └────────────┬──────────────────────────────────┬───────────────────┘
   \\.\pipe\rigstats-sensors (read-only)   \\.\pipe\rigstats-control (duplex)
 ┌────────────┴──────────────────────────────────┴───────────────────┐
@@ -268,7 +268,7 @@ Both sides log the other's version on `hello` — the service "Hello from app
 … (protocol …); service … (protocol …)", the app "control: connected to
 rigstats-control (service …, app …, protocol …)" — so an app and service
 that don't match show in a diagnostics ZIP (#679). **Bump `ProtocolVersion`
-(`ControlPipeWorker.cs`, `PROTOCOL_VERSION` in `control.rs`) only for a
+(`ControlPipeWorker.cs`, `PROTOCOL_VERSION` in `control/client.rs`) only for a
 breaking change**: a method or field removed or renamed, or a value that
 now means something else. Adding a method, or a field the app reads with
 `#[serde(default)]`, needs no bump — an older service answers a new method
@@ -277,7 +277,7 @@ with `unknown_method`, and a missing optional field reads as its default.
 **The fixed contract** is the files in `sensor-sidecar.Tests/contract/`
 (#679): the service's tests write a fully filled-in example of each shape
 there, and the app's tests read it back into its own types and write it out
-again, which must give the same JSON (`round_trips_exactly` in `control.rs`)
+again, which must give the same JSON (`round_trips_exactly` in `control/client.rs`)
 — a field renamed, added or dropped on one side fails one of the two. The
 profile is also read back by the service with unknown fields refused, so a
 field only the app has can't be dropped on save unseen. Covered: the
@@ -367,8 +367,8 @@ built-ins — saved right away, logged, and announced by `get_state`'s
 - The service re-applies the active profile at start-up (subject to the
   boot-crash guard), so profiles work before anyone logs in; after a sleep
   it writes only the profile's lighting again (see Lighting, #670).
-- The Rust side mirrors the schema in `rigstats-backend/src/control.rs` with
-  serde.
+- The Rust side mirrors the schema in `rigstats-backend/src/control/types.rs`
+  with serde.
 
 ---
 
@@ -391,9 +391,11 @@ built-ins — saved right away, logged, and announced by `get_state`'s
 
 ## App integration (Rust / egui)
 
-- **`rigstats-backend/src/control.rs`** — pipe client, protocol types, profile
-  structs. Runs on its own tokio task like `poll_loop`; the UI thread never
-  blocks on the pipe.
+- **`rigstats-backend/src/control/`** — pipe client (`client.rs`), protocol
+  types and profile structs (`types.rs`), `ControlState` (`state.rs`), the fan
+  curve editor's rules (`fan_curve.rs`); `mod.rs` re-exports them, so
+  callers write `control::X`. Runs on its own tokio task like `poll_loop`;
+  the UI thread never blocks on the pipe.
 - **`ControlState`** in `dashboard::DashboardRuntime` — capabilities, active
   profile, last result, live fan duty. Updated by draining an mpsc channel in
   the same place telemetry is drained.

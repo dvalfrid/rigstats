@@ -9,8 +9,8 @@ namespace SensorSidecar.Tests;
 
 /// <summary>
 /// The control pipe's answers and the profile, as the shared examples in
-/// <c>contract/</c> that the app's reader parses too (<c>control.rs</c>,
-/// <c>contract_examples_round_trip</c>) — every field filled in, so a field
+/// <c>contract/</c> that the app's reader parses too (<c>control/client.rs</c>,
+/// <c>round_trips_exactly</c>) — every field filled in, so a field
 /// renamed, added or dropped on one side fails one of the two (#679). The
 /// mouse's is in <c>MouseProtocolTests</c>, next to its fake.
 /// </summary>
@@ -70,7 +70,7 @@ public class ControlContractTests
         new(ControlJson.Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
 
     /// The other way: what the app sends (it writes the same example back,
-    /// `control.rs`) is read with nothing left over — a field only the app
+    /// `control/client.rs`) is read with nothing left over — a field only the app
     /// has would otherwise be dropped on save without a word.
     [Fact]
     public void The_shared_profile_example_reads_back_with_no_field_left_over()
