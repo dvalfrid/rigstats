@@ -37,7 +37,7 @@
   {
     "Pid": "184D",
     "Name": "ASUS ROG Claymore",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1854",
@@ -70,6 +70,11 @@
     "Detector": "DetectAsusAuraCoreControllers"
   },
   {
+    "Pid": "186E",
+    "Name": "ASUS ROG Strix XG32VQ",
+    "Detector": "DetectAsusAuraUSBMonitor"
+  },
+  {
     "Pid": "1872",
     "Name": "ASUS Aura Addressable",
     "Detector": "DetectAsusAuraUSBAddressable"
@@ -77,7 +82,7 @@
   {
     "Pid": "1875",
     "Name": "ASUS ROG Strix Flare",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1877",
@@ -112,7 +117,7 @@
   {
     "Pid": "1899",
     "Name": "ASUS TUF Gaming K5",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "189E",
@@ -142,7 +147,7 @@
   {
     "Pid": "18AA",
     "Name": "ASUS TUF Gaming K7",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "18AE",
@@ -152,7 +157,7 @@
   {
     "Pid": "18AF",
     "Name": "ASUS ROG Strix Flare CoD Black Ops 4 Edition",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "18B1",
@@ -172,7 +177,7 @@
   {
     "Pid": "18CF",
     "Name": "ASUS ROG Strix Flare PNK LTD",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "18D9",
@@ -191,7 +196,7 @@
   },
   {
     "Pid": "18E3",
-    "Name": "Asus ROG Chakram (Wired)",
+    "Name": "ASUS ROG Chakram (Wired)",
     "Detector": "DetectAsusAuraUSBMice"
   },
   {
@@ -207,7 +212,7 @@
   {
     "Pid": "18F8",
     "Name": "ASUS ROG Strix Scope",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1906",
@@ -222,7 +227,7 @@
   {
     "Pid": "190C",
     "Name": "ASUS ROG Strix Scope TKL",
-    "Detector": "DetectAsusAuraUSBKeyboards"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1910",
@@ -247,17 +252,17 @@
   {
     "Pid": "193C",
     "Name": "ASUS ROG Falchion (Wired)",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "193E",
     "Name": "ASUS ROG Falchion (Wireless)",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1945",
     "Name": "ASUS TUF Gaming K1",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1947",
@@ -272,17 +277,17 @@
   {
     "Pid": "194B",
     "Name": "ASUS TUF Gaming K3",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1951",
     "Name": "ASUS ROG Strix Scope RX",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1954",
     "Name": "ASUS ROG Strix Scope TKL PNK LTD",
-    "Detector": "DetectAsusAuraUSBKeyboards"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1956",
@@ -291,7 +296,7 @@
   },
   {
     "Pid": "1958",
-    "Name": "Asus ROG Chakram Core",
+    "Name": "ASUS ROG Chakram Core",
     "Detector": "DetectAsusAuraUSBMice"
   },
   {
@@ -387,7 +392,7 @@
   {
     "Pid": "19D0",
     "Name": "ASUS ROG Strix Scope NX TKL Moonlight White",
-    "Detector": "DetectAsusAuraUSBKeyboards"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "19D2",
@@ -397,36 +402,36 @@
   {
     "Pid": "19F6",
     "Name": "ASUS ROG Strix Scope NX Wireless Deluxe USB",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "19F8",
     "Name": "ASUS ROG Strix Scope NX Wireless Deluxe 2.4GHz",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "19FC",
     "Name": "ASUS ROG Strix Flare II Animate",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "19FE",
     "Name": "ASUS ROG Strix Flare II",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1A05",
     "Name": "ASUS ROG Strix Scope RX TKL Wireless Deluxe",
-    "Detector": "DetectAsusAuraUSBKeyboards"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1A18",
-    "Name": "Asus ROG Chakram X USB",
+    "Name": "ASUS ROG Chakram X USB",
     "Detector": "DetectAsusAuraUSBMice"
   },
   {
     "Pid": "1A1A",
-    "Name": "Asus ROG Chakram X 2.4GHz",
+    "Name": "ASUS ROG Chakram X 2.4GHz",
     "Detector": "DetectAsusAuraUSBMice"
   },
   {
@@ -452,12 +457,12 @@
   {
     "Pid": "1A83",
     "Name": "ASUS ROG Azoth USB",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1A85",
     "Name": "ASUS ROG Azoth 2.4GHz",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1A88",
@@ -477,17 +482,17 @@
   {
     "Pid": "1AAE",
     "Name": "ASUS ROG Strix Scope II 96 Wireless USB",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1AB3",
     "Name": "ASUS ROG Strix Scope II",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1AB5",
     "Name": "ASUS ROG Strix Scope II RX",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1ABE",
@@ -500,9 +505,14 @@
     "Detector": "DetectAsusMonitorControllers"
   },
   {
+    "Pid": "1ACE",
+    "Name": "ASUS ROG Omni Receiver",
+    "Detector": "DetectAsusROGOmniReceiver"
+  },
+  {
     "Pid": "1B12",
     "Name": "ASUS ROG Strix Scope RX EVA-02 Edition",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1B29",
@@ -517,7 +527,7 @@
   {
     "Pid": "1B30",
     "Name": "ASUS TUF Gaming K3 GEN II",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1B4C",
@@ -527,7 +537,7 @@
   {
     "Pid": "1B78",
     "Name": "ASUS ROG Strix Scope II 96 RX Wireless USB",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1BA3",
@@ -557,7 +567,7 @@
   {
     "Pid": "1C5E",
     "Name": "ASUS TUF Gaming K3 GEN II MIKU EDITION",
-    "Detector": "DetectAsusAuraTUFUSBKeyboard"
+    "Detector": "DetectAsusAuraUSBKeyboard"
   },
   {
     "Pid": "1C8D",
