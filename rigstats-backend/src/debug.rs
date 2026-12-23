@@ -46,7 +46,7 @@ pub fn reset_debug_log(dir: &Path) {
     let path = debug_log_path(dir);
     let prev_path = dir.join("rigstats-debug-prev.log");
     let _ = create_dir_all(dir);
-    let _lock = DebugLogLock::acquire(dir);
+    let _lock = DebugLogLock::acquire(dir, LOCK_WAIT);
     // Rename current log to prev (silently ignore if it doesn't exist yet).
     if path.exists() {
         let _ = std::fs::rename(&path, &prev_path);
@@ -65,6 +65,9 @@ const MAX_LOG_BYTES: u64 = 1024 * 1024;
 /// What a cut keeps: the newest 256 KB, ~1 700 lines — hours of a noisy
 /// line, and far more than the Status window shows.
 const KEEP_LOG_BYTES: usize = 256 * 1024;
+/// How long a line waits for [`DebugLogLock`]. A log line takes microseconds,
+/// so only a stalled disk gets there.
+const LOCK_WAIT: Duration = Duration::from_millis(250);
 
 /// Serialises writes to the debug log across the two processes that append
 /// to it (`rigstats` and `rigstats-wallpaper`), so a cut can't drop a line
@@ -75,10 +78,11 @@ const KEEP_LOG_BYTES: usize = 256 * 1024;
 struct DebugLogLock(Option<File>);
 
 impl DebugLogLock {
-    /// Waits up to 250 ms; a log line takes microseconds, so only a stalled
-    /// disk gets there. Then the caller goes on without the lock (and skips
-    /// the cut) rather than hang — it may be the UI thread.
-    fn acquire(dir: &Path) -> Self {
+    /// Waits up to `wait` ([`LOCK_WAIT`] in the app). Then the caller goes on
+    /// without the lock (and skips the cut) rather than hang — it may be the
+    /// UI thread. The price: a line written that way while another writer's
+    /// cut is stalled can be lost with the file the cut replaces (#793).
+    fn acquire(dir: &Path, wait: Duration) -> Self {
         let Ok(file) = OpenOptions::new()
             .create(true)
             .truncate(false)
@@ -87,7 +91,7 @@ impl DebugLogLock {
         else {
             return Self(None);
         };
-        let deadline = Instant::now() + Duration::from_millis(250);
+        let deadline = Instant::now() + wait;
         loop {
             match file.try_lock() {
                 Ok(()) => return Self(Some(file)),
@@ -107,10 +111,10 @@ impl DebugLogLock {
 /// Appends `line` and, holding the lock, cuts the file to its newest `keep`
 /// bytes once it is over `max` — checked from the open handle's metadata,
 /// not by reading the file.
-fn append_bounded(dir: &Path, line: &str, max: u64, keep: usize) {
+fn append_bounded(dir: &Path, line: &str, max: u64, keep: usize, wait: Duration) {
     let path = debug_log_path(dir);
     let _ = create_dir_all(dir);
-    let lock = DebugLogLock::acquire(dir);
+    let lock = DebugLogLock::acquire(dir, wait);
     let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&path) else {
         return;
     };
@@ -208,6 +212,7 @@ pub fn append_debug_log_lvl(dir: &Path, level: LogLevel, message: &str) {
         &format_line(level, message),
         MAX_LOG_BYTES,
         KEEP_LOG_BYTES,
+        LOCK_WAIT,
     );
 }
 
@@ -423,6 +428,7 @@ mod tests {
                 &format!("line {i:04} {}", "x".repeat(40)),
                 4096,
                 1024,
+                LOCK_WAIT,
             );
         }
         let log = std::fs::read_to_string(debug_log_path(dir.path())).unwrap();
@@ -441,7 +447,11 @@ mod tests {
     #[test]
     fn writers_on_several_handles_lose_no_line_after_the_last_cut() {
         // Each thread opens its own handles, as the two processes do — the
-        // OS lock is per handle, so this is the cross-process case.
+        // OS lock is per handle, so this is the cross-process case. They wait
+        // far longer than the app does: after LOCK_WAIT a line is written
+        // without the lock, so a cut stalled for longer than that (a busy CI
+        // disk) can lose it by design, not through a broken lock (#793).
+        let wait = Duration::from_secs(60);
         let dir = tempfile::tempdir().unwrap();
         let threads: Vec<_> = (0..4)
             .map(|t| {
@@ -453,6 +463,7 @@ mod tests {
                             &format!("t{t} {i:04} {}", "x".repeat(40)),
                             8192,
                             4096,
+                            wait,
                         );
                     }
                 })

@@ -759,7 +759,9 @@ behind a line `debug log: over … KB — older lines cut`. Both binaries append
 to the file, so every append and cut holds an OS lock (`File::try_lock`) on
 `rigstats-debug.lock` — a separate file, so readers aren't blocked; the OS
 frees it if a process dies. Without the lock within 250 ms a line is still
-written but no cut is made. Like the service's `LogFile` (#223). A cut drops
+written but no cut is made; if it was another writer's stalled cut that held
+the lock, that line can be lost with the file the cut replaces (#793) —
+accepted, since waiting longer could hang the UI. Like the service's `LogFile` (#223). A cut drops
 the session's first lines (settings dir, hardware); `debug-prev.log` keeps the
 previous session's. `LineLimit` caps a line that can repeat: the poll loop's
 `gpu: showing` at 10 an hour, then one `gpu: changes keep coming — next ones
