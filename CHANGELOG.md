@@ -8,6 +8,13 @@ The format is based on Keep a Changelog:
 This project follows Semantic Versioning:
 <https://semver.org/>
 
+## [1.55.1](https://github.com/dvalfrid/rigstats/compare/v1.55.0...v1.55.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **media:** replace Apple Music's placeholder cover with the real one ([#789](https://github.com/dvalfrid/rigstats/issues/789)) ([aa374df](https://github.com/dvalfrid/rigstats/commit/aa374dffbb4941e6a566b3b918c4e63c58f8c911)), refs [#787](https://github.com/dvalfrid/rigstats/issues/787)
+
 ## [1.55.0](https://github.com/dvalfrid/rigstats/compare/v1.54.0...v1.55.0) (2026-12-18)
 
 
