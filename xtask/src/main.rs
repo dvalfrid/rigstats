@@ -493,7 +493,8 @@ fn check_winget_dependencies() -> Result<(), String> {
 }
 
 /// Confirms `website/pad.xml` is well-formed and its `Program_Version` /
-/// `Primary_Download_URL` agree with the app version in `src-egui/Cargo.toml`.
+/// `Primary_Download_URL` agree with the app version in `src-egui/Cargo.toml`,
+/// and that the three `File_Size_*` fields agree with each other.
 /// Guards against the release-please/CHANGELOG sync steps silently drifting.
 fn check_pad_xml() -> Result<(), String> {
     use quick_xml::events::Event;
@@ -510,6 +511,9 @@ fn check_pad_xml() -> Result<(), String> {
     let mut tag_stack: Vec<String> = Vec::new();
     let mut program_version = None;
     let mut download_url = None;
+    let mut size_bytes = None;
+    let mut size_k = None;
+    let mut size_mb = None;
 
     loop {
         match reader.read_event() {
@@ -525,6 +529,9 @@ fn check_pad_xml() -> Result<(), String> {
                 match tag_stack.last().map(String::as_str) {
                     Some("Program_Version") => program_version = Some(text),
                     Some("Primary_Download_URL") => download_url = Some(text),
+                    Some("File_Size_Bytes") => size_bytes = Some(text),
+                    Some("File_Size_K") => size_k = Some(text),
+                    Some("File_Size_MB") => size_mb = Some(text),
                     _ => {}
                 }
             }
@@ -542,6 +549,27 @@ fn check_pad_xml() -> Result<(), String> {
         .ok_or_else(|| format!("{} has no Program_Version element", pad_path.display()))?;
     let download_url = download_url
         .ok_or_else(|| format!("{} has no Primary_Download_URL element", pad_path.display()))?;
+
+    // The published sizes come from the release (tools/pad-file-size.ps1);
+    // this only catches a committed file with a broken or half-edited size.
+    let number = |value: Option<String>, tag: &str| {
+        value
+            .and_then(|v| v.parse::<u64>().ok())
+            .filter(|&n| n > 0)
+            .ok_or_else(|| format!("{}: {tag} is not a positive number", pad_path.display()))
+    };
+    let bytes = number(size_bytes, "File_Size_Bytes")?;
+    let k = number(size_k, "File_Size_K")?;
+    let mb = number(size_mb, "File_Size_MB")?;
+    let rounded = |unit: u64| (bytes + unit / 2) / unit;
+    if k != rounded(1024) || mb != rounded(1024 * 1024) {
+        return Err(format!(
+            "website/pad.xml File_Size_K ({k}) and File_Size_MB ({mb}) should be {} and {} \
+             for File_Size_Bytes {bytes}",
+            rounded(1024),
+            rounded(1024 * 1024)
+        ));
+    }
 
     let cargo_toml_path = root.join("src-egui/Cargo.toml");
     let cargo_toml = std::fs::read_to_string(&cargo_toml_path)

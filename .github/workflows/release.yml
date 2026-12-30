@@ -232,7 +232,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
-      actions: write # starts winget-submit.yml
+      actions: write # starts winget-submit.yml and deploy-website.yml
     steps:
       # CHANGELOG.md and tools\release-highlights.ps1.
       - name: Checkout
@@ -302,6 +302,16 @@ jobs:
         run: |
           gh release edit $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --prerelease=false --latest
           Write-Host "$env:RELEASE_TAG is the latest release"
+
+      # The installer now has a size for website/pad.xml to publish (#796).
+      - name: Redeploy the website
+        if: ${{ needs.hold.outputs.was_prerelease == 'false' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy-website.yml --repo $env:GITHUB_REPOSITORY --ref main
+          if ($LASTEXITCODE -ne 0) { throw "Could not start the website deploy ($LASTEXITCODE)." }
 
       # The highlights above the text release-please wrote — only a list for
       # this version (release-highlights.md); otherwise nothing changes.

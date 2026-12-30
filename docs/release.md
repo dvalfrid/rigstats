@@ -6,7 +6,7 @@ The repository includes `.github/workflows/verify.yml`.
 
 It runs on Windows for every push and pull request and executes `cargo xtask verify`:
 
-- Validates `website/pad.xml` (well-formed XML; `Program_Version` and `Primary_Download_URL` match `src-egui/Cargo.toml`'s version)
+- Validates `website/pad.xml` (well-formed XML; `Program_Version` and `Primary_Download_URL` match `src-egui/Cargo.toml`'s version; the three `File_Size_*` fields agree with each other)
 - Publishes the .NET sensor sidecar
 - `cargo test` on `rigstats-backend` and `src-egui`
 - `cargo clippy -- -D warnings`
@@ -163,13 +163,15 @@ What it does:
 Application Description) file — a standardized XML format that software
 directories like Softpedia read to list and auto-refresh an app's page. It's
 published at `https://rigstats.app/pad.xml` by `deploy-website.yml` whenever
-`website/**` changes on `main`. Directories that support PAD periodically
+`website/**` changes on `main`, and after each release. Directories that
+support PAD periodically
 re-crawl that URL on their own, so once a listing exists there's normally
 nothing to do per release — see the sections below for what keeps the file
 itself in sync.
 
-Everything below happens inside release-please's own release PR, before
-merge, so no step needs to push to `main` directly (`main` requires a PR +
+Apart from the installer size, everything below happens inside release-please's
+own release PR, before merge. No step needs to push to `main` directly
+(`main` requires a PR +
 review + the `Verify (Windows)` check; the default `GITHUB_TOKEN` can't
 bypass that, only the repo's Admin role can).
 
@@ -193,12 +195,22 @@ default `GITHUB_TOKEN`. It's safe to re-run on every push while the PR is
 open — release-please recomputes the whole PR each time, so this step just
 reapplies on top.
 
-**Not automated** — `File_Size_Bytes/K/MB` stay static from the initial
-submission. Getting the exact figure needs the compiled installer, which
-only exists after the release PR is merged and `release.yml` builds it —
-by then we're back to the `main` branch-protection problem, and it's not
-worth a privileged PAT just for a size figure that drifts by a few KB per
-release. Revisit only if a directory actually rejects updates over it.
+**Installer size** — `File_Size_Bytes/K/MB` (K and MB rounded) can't go into
+the release PR: the installer is built only after it is merged. Instead
+`deploy-website.yml` runs `tools/pad-file-size.ps1`, which reads the size of
+the installer named by `Primary_Download_URL` from the GitHub release and
+writes it into the copy being published. Nothing is pushed to `main`, so **the
+published file is the one to trust**: the sizes in the repo's `pad.xml` are
+only what's published if the script finds no installer, and they lag behind
+after a release.
+
+The deploy that follows the release PR's merge runs before the installer
+exists, so it warns and leaves the sizes of the previous release. `release.yml`
+starts a second deploy from its Publish job, after uploading the installer (not
+for a pre-release). The same warning comes from a release whose build failed.
+The script fails the deploy, without writing, if GitHub can't be asked or a
+size field is missing. Run it locally with `pwsh tools/pad-file-size.ps1` (it
+edits `website/pad.xml`).
 
 ## Uptodown
 
@@ -235,7 +247,7 @@ can stay behind to read the signing secrets.
    - **signs the installer** (Authenticode / SmartScreen) and checks the signature
 3. **Publish** — the only job that may write to the release. It:
    - **generates `latest.json`** — version, installer URL, SHA256 checksum, and the current version's changelog section embedded in the `notes` field. The app refuses an update unless the download matches the checksum and carries a valid signature from the app's own publisher (`update_check.rs`). Clients older than 1.26 (Tauri updater, minisign) can no longer update in place
-   - uploads the `.exe` and `latest.json` to the GitHub Release, puts the highlights on it, and starts the winget submission
+   - uploads the `.exe` and `latest.json` to the GitHub Release, redeploys the website (for the installer size in `pad.xml`), puts the highlights on the release, and starts the winget submission
    - **thanks the contributors**: a `## Thanks` block at the end of the release text naming everyone outside the core team whose work is in it, with their pull requests (`tools/release-contributors.ps1` — the authors and `Co-authored-by` people of the commits since the previous real release, not the repository owner, not bots; nothing when there are none)
 
 Release Please publishes the release before any of this runs, and a

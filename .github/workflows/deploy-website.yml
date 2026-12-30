@@ -8,7 +8,9 @@ on:
       - 'assets/*.png'
       - 'assets/*.mp4'
       - 'assets/*.webm'
+      - 'tools/pad-file-size.ps1'
       - '.github/workflows/deploy-website.yml'
+  # release.yml starts it once a release's installer is uploaded (pad.xml).
   workflow_dispatch:
 
 permissions:
@@ -40,6 +42,14 @@ jobs:
           cp assets/*.png assets/*.mp4 assets/*.webm website/images/
           # Tell search engines when the site last changed.
           sed -i "s#<lastmod>.*</lastmod>#<lastmod>$(date -u +%Y-%m-%d)</lastmod>#" website/sitemap.xml
+
+      # The installer's size, on the published copy only: it isn't known when
+      # the release PR writes the version into pad.xml (#796).
+      - name: Fill in the installer size in pad.xml
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./tools/pad-file-size.ps1 -Repo $env:GITHUB_REPOSITORY
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
