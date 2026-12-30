@@ -94,6 +94,18 @@ routine" in [docs/release.md](../docs/release.md).
 pwsh -File tools\release-highlights.ps1 -Version 1.48.0 -Body   # preview the release text's block
 ```
 
+## `pad-file-size.ps1`
+
+Writes the released installer's size into the `File_Size_*` fields of
+`website/pad.xml`, read from the GitHub release of the version the file names.
+`deploy-website.yml` runs it on the copy it publishes (see "PAD File" in
+`docs/release.md`). No installer yet → a warning and the file is left alone.
+Needs the GitHub CLI (`gh`).
+
+```powershell
+pwsh -File tools\pad-file-size.ps1   # edits website\pad.xml
+```
+
 ## `release-contributors.ps1`
 
 The `## Thanks` block of a GitHub Release: everyone outside the core team
