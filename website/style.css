@@ -665,6 +665,20 @@ code {
 .download-note a { color: var(--text-muted); }
 .download-note a:hover { color: var(--accent); }
 
+/* The winget badge, drawn here in the shields.io "flat" shape the README uses. */
+.winget-badge {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: 3px;
+  font: 11px/20px Verdana, Geneva, "DejaVu Sans", sans-serif;
+  color: #fff;
+  text-decoration: none;
+}
+.winget-badge span { padding: 0 6px; }
+.winget-badge-label { background: #555; }
+.winget-badge-id { background: #0078d4; }
+.winget-badge:hover { opacity: .85; }
+
 /* ── Support ───────────────────────────────────────────────── */
 .support-layout {
   display: grid;
