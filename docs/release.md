@@ -389,24 +389,34 @@ up in shell history.
 | --- | --- | --- | --- |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` | `release.yml`, the sign job | Entra ID tenant and the app registration `rigstats-github-action`, which may sign with the Artifact Signing account (below) | — |
 | `AZURE_CLIENT_SECRET` | `release.yml`, the sign job | A client secret of that app registration | 2028-03-22 (24 months; the client secret "github-actions", made 2026-03-22). See Entra ID → App registrations → `rigstats-github-action` → Certificates & secrets |
-| `WINGET_TOKEN` | `winget-submit.yml` | A classic personal access token of the owner's account with scope `public_repo`. `wingetcreate` pushes the manifest to the owner's fork `dvalfrid/winget-pkgs` and opens the PR against `microsoft/winget-pkgs` | 90 days. The current one (renewed 2026-10-16) ends 2027-01-14; the date is in the owner's calendar |
+| `WINGET_TOKEN` | `winget-submit.yml` | A classic personal access token of the owner's account with scope `public_repo`. `wingetcreate` pushes the manifest to the owner's fork `dvalfrid/winget-pkgs` and opens the PR against `microsoft/winget-pkgs`. The token is shared: `dvalfrid/proton-mail-mcp` needs the same value in its own `WINGET_TOKEN` secret | 90 days. The current one (renewed 2026-10-16) ends 2027-01-14; the date is in the owner's calendar |
 
 `GITHUB_TOKEN` is GitHub's own token for each run; it needs no setup beyond the
 workflow permissions below.
 
 **Renewing:**
 
-- **`WINGET_TOKEN`:** github.com/settings/tokens → the token → **Regenerate
-  token**. The scope stays; the old value stops working at once. Then `gh
-  secret set WINGET_TOKEN`, and put the new expiry date in the calendar.
+- **`WINGET_TOKEN`:** shared with `dvalfrid/proton-mail-mcp`. Regenerating it
+  stops the old value at once in both repositories, so put the new one into
+  both right away.
+  - Normally: run `tools/token.ps1 WINGET_TOKEN` from the owner's private hub
+    repository, in your own terminal. Start it **before** regenerating: it
+    first checks that it can reach both repositories, then asks for the new
+    value, checks it and sets the secret in both.
+  - Without the script: github.com/settings/tokens → the token →
+    **Regenerate token** (the scope stays), then set the same value in both:
+    `gh secret set WINGET_TOKEN --repo dvalfrid/rigstats` and
+    `gh secret set WINGET_TOKEN --repo dvalfrid/proton-mail-mcp`.
+  - Put the new expiry date in the calendar.
 - **`AZURE_CLIENT_SECRET`:** add a new client secret on the app registration,
   `gh secret set AZURE_CLIENT_SECRET --env release-signing`, and delete the old one in Azure after a
   release has signed with the new one.
 
 **When one has run out:**
 
-- `WINGET_TOKEN`: only the winget job fails. Renew it, then Actions → Submit to
-  Winget → Run workflow → the tag.
+- `WINGET_TOKEN`: only the winget job fails, here and in
+  `dvalfrid/proton-mail-mcp`. Renew it as above, then in this repository Actions
+  → Submit to Winget → Run workflow → the tag.
 - An Azure secret: the release fails at **Sign binaries**. The release page
   exists, but has no installer and no `latest.json`, so the app sees no
   update. Renew it, then do a [manual re-run](#manual-re-run).
