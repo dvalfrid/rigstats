@@ -389,37 +389,68 @@ up in shell history.
 | --- | --- | --- | --- |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` | `release.yml`, the sign job | Entra ID tenant and the app registration `rigstats-github-action`, which may sign with the Artifact Signing account (below) | — |
 | `AZURE_CLIENT_SECRET` | `release.yml`, the sign job | A client secret of that app registration | 2028-03-22 (24 months; the client secret "github-actions", made 2026-03-22). See Entra ID → App registrations → `rigstats-github-action` → Certificates & secrets |
-| `WINGET_TOKEN` | `winget-submit.yml` | A classic personal access token of the owner's account with scope `public_repo`. `wingetcreate` pushes the manifest to the owner's fork `dvalfrid/winget-pkgs` and opens the PR against `microsoft/winget-pkgs`. The token is shared: `dvalfrid/proton-mail-mcp` needs the same value in its own `WINGET_TOKEN` secret | 90 days. The current one (renewed 2026-10-16) ends 2027-01-14; the date is in the owner's calendar |
+| `WINGET_TOKEN` | `winget-submit.yml` | A classic personal access token of the owner's account with scope `public_repo`. `wingetcreate` pushes the manifest to the owner's fork `dvalfrid/winget-pkgs` and opens the PR against `microsoft/winget-pkgs`. See [Winget token](#winget-token) | 90 days. The current one (renewed 2026-10-16) ends 2027-01-14; the date is in the owner's calendar |
 
 `GITHUB_TOKEN` is GitHub's own token for each run; it needs no setup beyond the
 workflow permissions below.
 
 **Renewing:**
 
-- **`WINGET_TOKEN`:** shared with `dvalfrid/proton-mail-mcp`. Regenerating it
-  stops the old value at once in both repositories, so put the new one into
-  both right away.
-  - Normally: run `tools/token.ps1 WINGET_TOKEN` from the owner's private hub
-    repository, in your own terminal. Start it **before** regenerating: it
-    first checks that it can reach both repositories, then asks for the new
-    value, checks it and sets the secret in both.
-  - Without the script: github.com/settings/tokens → the token →
-    **Regenerate token** (the scope stays), then set the same value in both:
-    `gh secret set WINGET_TOKEN --repo dvalfrid/rigstats` and
-    `gh secret set WINGET_TOKEN --repo dvalfrid/proton-mail-mcp`.
-  - Put the new expiry date in the calendar.
+- **`WINGET_TOKEN`:** see [Winget token](#winget-token).
 - **`AZURE_CLIENT_SECRET`:** add a new client secret on the app registration,
   `gh secret set AZURE_CLIENT_SECRET --env release-signing`, and delete the old one in Azure after a
   release has signed with the new one.
 
 **When one has run out:**
 
-- `WINGET_TOKEN`: only the winget job fails, here and in
-  `dvalfrid/proton-mail-mcp`. Renew it as above, then in this repository Actions
-  → Submit to Winget → Run workflow → the tag.
+- `WINGET_TOKEN`: only the winget job fails. Renew it ([Winget
+  token](#winget-token)), then Actions → Submit to Winget → Run workflow → the
+  tag.
 - An Azure secret: the release fails at **Sign binaries**. The release page
   exists, but has no installer and no `latest.json`, so the app sees no
   update. Renew it, then do a [manual re-run](#manual-re-run).
+
+### Winget token
+
+`winget-submit.yml` gives `WINGET_TOKEN` to `wingetcreate`, which pushes the
+new manifest to a fork of `microsoft/winget-pkgs` and opens the pull request
+against `microsoft/winget-pkgs`. `GITHUB_TOKEN` can't do that: it only reaches
+the repository the workflow runs in.
+
+**Create it**, signed in as the account that has the `winget-pkgs` fork:
+
+1. github.com/settings/tokens → **Generate new token (classic)**.
+2. Select the scope `public_repo` and nothing else, and choose an expiry date.
+3. Add it to the repository that runs the workflow. The command asks for the
+   value, so it doesn't end up in shell history:
+
+   ```powershell
+   gh secret set WINGET_TOKEN --repo <owner>/<repo>
+   ```
+
+**Renew it:** github.com/settings/tokens → the token → **Regenerate token**.
+The scope stays and the old value stops working at once, so run the
+`gh secret set` command again right away. Note the new expiry date somewhere
+that will remind you.
+
+> **Owner of `dvalfrid/rigstats` only:** the same token is also used in
+> `dvalfrid/proton-mail-mcp`. Set the new value in both repositories at the
+> same time.
+
+**In your own fork** of RIGStats, `winget-submit.yml` still points at this
+project: the package ID `Codeby.RIGStats` (in the search for an open PR and in
+`wingetcreate update`) and the installer URL under
+`github.com/dvalfrid/rigstats`. To publish your own build to winget you need:
+
+- your own token and your own fork of `microsoft/winget-pkgs`;
+- your own package ID and installer URL in the workflow. It runs
+  `wingetcreate update`, which is for a package that winget already has, so
+  submit the first version yourself.
+
+If you don't want winget, delete the **Dispatch winget submission** step in
+`release.yml`; nothing else starts `winget-submit.yml` by itself. Leaving the
+step without a token doesn't hold back the release, because the submission is
+a separate run that starts after publishing, but expect that run to fail.
 
 ### Azure Artifact Signing
 
